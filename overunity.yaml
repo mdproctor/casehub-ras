@@ -3,3 +3,4 @@ build:
   provider: maven
   java-version: '21'
   artifact-group: io/casehub
+  cache-source: casehubio/casehub-all
