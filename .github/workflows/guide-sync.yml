@@ -1,0 +1,22 @@
+name: Sync guides to parent
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/guides/**']
+
+jobs:
+  notify-parent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GH_PAT }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: 'casehubio',
+              repo: 'parent',
+              event_type: 'guide-updated',
+              client_payload: { repo: context.repo.repo }
+            })
+
