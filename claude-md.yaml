@@ -1,0 +1,77 @@
+name: casehub-ras
+github: casehubio/casehub-ras
+work_tracking: true
+routing:
+- artifact: specs
+  destination: project
+  notes: '`docs/specs/`'
+- artifact: adr
+  destination: project
+  notes: '`docs/adr/`'
+- artifact: blog
+  destination: project
+  notes: '`docs/blog/`'
+- artifact: handover
+  destination: workspace
+documentation_index:
+- topic: Architecture (routing model, engine, evaluator)
+  document: docs/guides/contributor-guide.md
+  section: §Internal Architecture
+- topic: Module structure (7 modules)
+  document: docs/guides/contributor-guide.md
+  section: §Full Module Details
+- topic: Internal SPIs (SituationStore, GanglionStateStore, etc.)
+  document: docs/guides/contributor-guide.md
+  section: §Internal SPIs
+- topic: Metrics reference
+  document: docs/guides/contributor-guide.md
+  section: §Metrics Reference
+- topic: Core types reference
+  document: docs/guides/contributor-guide.md
+  section: §Core Types Reference
+- topic: Feedback loop architecture
+  document: docs/guides/contributor-guide.md
+  section: §Feedback Loop
+- topic: Consumer APIs (Ganglion, SituationDefinitionProvider)
+  document: docs/guides/consumer-guide.md
+  section: §Key Consumer APIs and SPIs
+- topic: YAML situation definitions
+  document: docs/guides/consumer-guide.md
+  section: §YAML Situation Definitions
+- topic: CloudEvent consumption pattern
+  document: docs/guides/consumer-guide.md
+  section: §CloudEvent Consumption Pattern
+- topic: Configuration properties
+  document: docs/guides/consumer-guide.md
+  section: §Configuration Properties
+- topic: Design specs
+  document: docs/guides/contributor-guide.md
+  section: §Design Documents
+build:
+  commands:
+  - mvn --batch-mode install
+  - 'mvn --batch-mode deploy -DskipTests   # CI only'
+  notes:
+  - '**Use `mvn` not `./mvnw`** — wrapper not configured.'
+repo_sections:
+- title: Key Principle
+  content: 'casehub-ras contains NO stream infrastructure. Kafka consumers, AMQP consumers,
+
+    webhook receivers, and Camel routes all live in casehub-platform stream modules.
+
+    casehub-ras observes the `CloudEvent` CDI events they produce.
+
+
+    ---'
+critical_gotchas:
+- '**`testing/` is never compile or runtime scope** — test only. Putting it at compile scope silently adds mock ganglia to
+  production.'
+- '**casehub-ras never imports transport libraries** — no Kafka, AMQP, Camel, or transport dependencies. It observes `CloudEvent`
+  from `casehub-platform-api`.'
+- '**`casehub-platform-expression` is test scope only** — deployers add it to classpath when expressions are needed. Including
+  at compile scope creates unwanted transitive deps.'
+- '**Ganglion implementations activate by classpath presence** — no CDI config needed, but also no error if missing.'
+- '**SituationConflictException retry** — `JpaSituationStore` uses `@Version` optimistic locking. `SituationEvaluator` catches
+  and retries (max 3). Do not catch this in ganglion code.'
+repo_key: ras
+project_type: java
