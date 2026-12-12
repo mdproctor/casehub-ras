@@ -147,6 +147,7 @@ CDI runtime. All beans are `@ApplicationScoped`.
 
 **Other:**
 - `YamlSituationDefinitionProvider` — YAML parser for situation definitions + ganglion descriptors. Supports templates with `${param}` substitution, deep merge of overrides, built-in templates from `META-INF/ras-situation-templates.yaml`.
+- `SituationYamlRegistrar` — `ClasspathYamlRegistrar` implementation for `casehub-platform-bootstrap` SPI. Scans `situations/` classpath directories for individual situation YAML files. Enables per-file situation registration alongside the monolithic `ras-situations.yaml` file.
 - `ExpressionFeatureExtractor` — `NaiveBayesFeatureExtractor` implementation that evaluates compiled expressions against CloudEvent context.
 - `NaiveBayesConfig`, `NaiveBayesSignalMapping`, `FeatureLikelihood` — configuration records for NaiveBayes ganglion.
 - `EventReorderBuffer` — TreeMap-based per-situation reorder buffer.
@@ -212,6 +213,8 @@ Consumers add `classpath:db/ras/migration` to `quarkus.flyway.locations`.
 **Hot rule reload:** `reload(classpathRules, programmaticRules)` rebuilds `KieBase` and increments `reloadGeneration`. Old `ReleaseId` is removed from `KieRepository`. Existing long-lived sessions are lazily invalidated — `computeIfAbsent` checks generation and creates a new session if stale.
 
 **Extension:** `DroolsObjectExtractor` SPI for domain-specific fact insertion. Each extractor declares `handledEventTypes()` and `extract(CloudEvent)` returns `List<Object>` to insert into the session.
+
+**Actions channel:** Drools rules can fire actions via the `"actions"` channel. Actions are domain-specific responses that the ganglion produces alongside detection results — e.g., triggering a notification, dispatching a command, or logging an observation. Actions are collected per-detection and surfaced via `DetectionResult.actions()`.
 
 **Error handling:** On session error during detection, EPHEMERAL sessions are disposed; LONG_LIVED sessions have their key removed from the store (forces a fresh session on next event). `DroolsSessionStoreException` triggers remove-and-rethrow.
 
@@ -404,7 +407,7 @@ All metrics use Micrometer and degrade to no-ops when `MeterRegistry` is unavail
 
 ## Current State
 
-- All modules on main: API, runtime, ras-drools, drools-reliability, persistence-memory, persistence-jpa, testing. `ras-llm` scaffolded (POM only, no source directory).
+- 8 modules on main: API, runtime, ras-drools, drools-reliability, ras-llm, persistence-memory, persistence-jpa, testing.
 - 4 ganglion implementations: `JavaSwitchGanglion` (api/), `NaiveBayesGanglion` (runtime/), `ExpressionRulesGanglion` (runtime/), `DroolsGanglion` (ras-drools/). Plus `EvidenceExtractingGanglion` decorator (runtime/).
 - `NaiveBayesGanglion` with incremental Bayesian classification, `GanglionStateStore` persistence, OCC retry, per-outcome evidence templates.
 - `ExpressionRulesGanglion` with ordered boolean condition-to-signal rules, dynamic confidence expressions, per-rule evidence templates.
