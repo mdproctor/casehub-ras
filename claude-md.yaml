@@ -61,8 +61,7 @@ repo_sections:
 
     casehub-ras observes the `CloudEvent` CDI events they produce.
 
-
-    ---'
+    '
 critical_gotchas:
 - '**`testing/` is never compile or runtime scope** — test only. Putting it at compile scope silently adds mock ganglia to
   production.'

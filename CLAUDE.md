@@ -111,7 +111,6 @@ casehub-ras contains NO stream infrastructure. Kafka consumers, AMQP consumers,
 webhook receivers, and Camel routes all live in casehub-platform stream modules.
 casehub-ras observes the `CloudEvent` CDI events they produce.
 
----
 
 ---
 
